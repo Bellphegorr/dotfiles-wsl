@@ -16,7 +16,7 @@ pass() { echo "PASS: $*"; }
 for script in "$REPO"/scripts/install-lib.sh \
   "$REPO"/install.sh \
   "$REPO"/config/shell/bashrc "$REPO"/config/shell/profile \
-  "$REPO"/config/{shell,tmux,opencode,copilot,claude,t3code}/scripts/install.sh \
+  "$REPO"/config/{shell,tmux,opencode,copilot,claude,agy,t3code}/scripts/install.sh \
   "$REPO"/config/git/configure-gcm.sh \
   "$REPO"/config/tmux/scripts/startup.sh "$REPO"/config/tmux/scripts/mksession.sh \
   "$REPO"/config/tmux/scripts/autostart.sh \
@@ -59,24 +59,32 @@ pass 'local links in README and docs'
 
 export HOME="$TMP/home" XDG_CONFIG_HOME="$TMP/home/.config" XDG_STATE_HOME="$TMP/home/.local/state"
 export CLAUDE_CONFIG_DIR="$HOME/.claude"
+export T3CODE_HOME="$HOME/.t3"
+unset AGY_CONFIG_DIR
 mkdir -p "$XDG_CONFIG_HOME/opencode/agents" "$XDG_CONFIG_HOME/opencode/skills" \
   "$HOME/.copilot/agents" "$HOME/.copilot/skills/custom" \
-  "$HOME/.claude/agents" "$HOME/.claude/skills/custom"
+  "$HOME/.claude/agents" "$HOME/.claude/skills/custom" \
+  "$HOME/.gemini/config/agents" "$HOME/.gemini/config/skills/custom"
 echo 'user builder' > "$XDG_CONFIG_HOME/opencode/agents/builder.md"
 echo 'user copilot agent' > "$HOME/.copilot/agents/builder.agent.md"
 echo 'user skill' > "$HOME/.copilot/skills/custom/keep.txt"
 echo 'user claude builder' > "$HOME/.claude/agents/builder.md"
 echo 'user claude skill' > "$HOME/.claude/skills/custom/keep.txt"
+echo 'user agy builder' > "$HOME/.gemini/config/agents/builder.md"
+echo 'user agy rules' > "$HOME/.gemini/config/AGENTS.md"
+echo 'user agy skill' > "$HOME/.gemini/config/skills/custom/keep.txt"
 # Renamed skills and retired agents leave dangling links in existing installs.
 ln -s "$WORKFLOW/skills/plan" "$XDG_CONFIG_HOME/opencode/skills/plan"
 ln -s "$WORKFLOW/skills/review" "$HOME/.copilot/skills/review"
 ln -s "$WORKFLOW/skills/plan" "$HOME/.claude/skills/plan"
+ln -s "$WORKFLOW/skills/plan" "$HOME/.gemini/config/skills/plan"
 ln -s "$REPO/config/opencode/agents/planner-0.2.md" "$XDG_CONFIG_HOME/opencode/agents/planner-0.2.md"
 ln -s "$REPO/config/copilot/agents/planner.agent.md" "$HOME/.copilot/agents/planner.agent.md"
 ln -s "$REPO/config/claude/agents/planner.md" "$HOME/.claude/agents/planner.md"
+ln -s "$REPO/config/agy/agents/planner.md" "$HOME/.gemini/config/agents/planner.md"
 
 # Verify is read-only and reports missing targets and stale links.
-for harness in opencode copilot claude; do
+for harness in opencode copilot claude agy; do
   if bash "$REPO/config/$harness/scripts/install.sh" --verify > "$TMP/$harness-verify-fresh.log" 2>&1; then
     fail "$harness verify accepted a fresh HOME"
   fi
@@ -89,7 +97,7 @@ done
 pass 'harness verify is read-only and reports missing targets and stale links'
 
 # Unmanaged destinations abort the run before any write.
-for harness in opencode copilot claude; do
+for harness in opencode copilot claude agy; do
   if bash "$REPO/config/$harness/scripts/install.sh" > "$TMP/$harness-conflict.log" 2>&1; then
     fail "$harness installer accepted unmanaged local files"
   fi
@@ -98,18 +106,20 @@ done
 grep -qx 'user builder' "$XDG_CONFIG_HOME/opencode/agents/builder.md" || fail 'opencode conflict changed a user file'
 grep -qx 'user copilot agent' "$HOME/.copilot/agents/builder.agent.md" || fail 'copilot conflict changed a user file'
 grep -qx 'user claude builder' "$HOME/.claude/agents/builder.md" || fail 'claude conflict changed a user file'
+grep -qx 'user agy builder' "$HOME/.gemini/config/agents/builder.md" || fail 'agy conflict changed a user file'
+grep -qx 'user agy rules' "$HOME/.gemini/config/AGENTS.md" || fail 'agy conflict changed AGENTS.md'
 [[ ! -e "$HOME/.local/bin/agent-workflow-init" && ! -L "$HOME/.local/bin/agent-workflow-init" ]] \
   || fail 'conflict partially installed a link'
 [[ ! -e "$XDG_STATE_HOME" ]] || fail 'conflict created state'
 pass 'harness installers abort on local edits before writing'
 
-for harness in opencode copilot claude; do
+for harness in opencode copilot claude agy; do
   bash "$REPO/config/$harness/scripts/install.sh" --force > "$TMP/$harness-1.log" 2>&1 \
     || { cat "$TMP/$harness-1.log" >&2; fail "$harness installer --force"; }
   bash "$REPO/config/$harness/scripts/install.sh" > "$TMP/$harness-2.log" 2>&1 \
     || { cat "$TMP/$harness-2.log" >&2; fail "$harness installer, second run"; }
 done
-grep -q '^linked\|^backup' "$TMP/opencode-2.log" "$TMP/copilot-2.log" "$TMP/claude-2.log" \
+grep -q '^linked\|^backup' "$TMP/opencode-2.log" "$TMP/copilot-2.log" "$TMP/claude-2.log" "$TMP/agy-2.log" \
   && fail 'second install was not a no-op'
 
 links_to() { [[ -L "$1" && "$(readlink -f "$1")" == "$(readlink -f "$2")" ]] || fail "link: $1"; }
@@ -117,6 +127,7 @@ for skill in "$WORKFLOW"/skills/*/; do
   links_to "$XDG_CONFIG_HOME/opencode/skills/$(basename "$skill")" "$skill"
   links_to "$HOME/.copilot/skills/$(basename "$skill")" "$skill"
   links_to "$HOME/.claude/skills/$(basename "$skill")" "$skill"
+  links_to "$HOME/.gemini/config/skills/$(basename "$skill")" "$skill"
 done
 for agent in "$REPO"/config/opencode/agents/*.md; do
   links_to "$XDG_CONFIG_HOME/opencode/agents/$(basename "$agent")" "$agent"
@@ -127,12 +138,18 @@ done
 for agent in "$REPO"/config/claude/agents/*.md; do
   links_to "$HOME/.claude/agents/$(basename "$agent")" "$agent"
 done
+for agent in "$REPO"/config/agy/agents/*.md; do
+  links_to "$HOME/.gemini/config/agents/$(basename "$agent")" "$agent"
+done
+links_to "$HOME/.gemini/config/AGENTS.md" "$WORKFLOW/agents/builder.md"
 links_to "$HOME/.local/bin/agent-workflow-init" "$WORKFLOW/scripts/init-agent-workflow.sh"
 links_to "$HOME/.local/bin/copilot-workflow-init" "$WORKFLOW/scripts/init-agent-workflow.sh"
 links_to "$XDG_CONFIG_HOME/opencode/opencode.jsonc" "$REPO/config/opencode/opencode.jsonc"
 for stale in "$XDG_CONFIG_HOME/opencode/skills/plan" "$HOME/.copilot/skills/review" \
-  "$HOME/.claude/skills/plan" "$XDG_CONFIG_HOME/opencode/agents/planner-0.2.md" \
-  "$HOME/.copilot/agents/planner.agent.md" "$HOME/.claude/agents/planner.md"; do
+  "$HOME/.claude/skills/plan" "$HOME/.gemini/config/skills/plan" \
+  "$XDG_CONFIG_HOME/opencode/agents/planner-0.2.md" \
+  "$HOME/.copilot/agents/planner.agent.md" "$HOME/.claude/agents/planner.md" \
+  "$HOME/.gemini/config/agents/planner.md"; do
   [[ ! -e "$stale" && ! -L "$stale" ]] || fail "stale link not pruned: $stale"
 done
 grep -rqx 'user builder' "$XDG_STATE_HOME/opencode-dotfiles-backup" || fail 'replaced user file not backed up'
@@ -140,13 +157,46 @@ grep -rqx 'user copilot agent' "$XDG_STATE_HOME/copilot-dotfiles-backup" || fail
 grep -qx 'user skill' "$HOME/.copilot/skills/custom/keep.txt" || fail 'unrelated user skill touched'
 grep -rqx 'user claude builder' "$XDG_STATE_HOME/claude-dotfiles-backup" || fail 'replaced Claude user file not backed up'
 grep -qx 'user claude skill' "$HOME/.claude/skills/custom/keep.txt" || fail 'unrelated Claude skill touched'
+grep -rqx 'user agy builder' "$XDG_STATE_HOME/agy-dotfiles-backup" || fail 'replaced agy user file not backed up'
+grep -rqx 'user agy rules' "$XDG_STATE_HOME/agy-dotfiles-backup" || fail 'replaced agy AGENTS.md not backed up'
+grep -qx 'user agy skill' "$HOME/.gemini/config/skills/custom/keep.txt" || fail 'unrelated agy skill touched'
 
-for harness in opencode copilot claude; do
+for harness in opencode copilot claude agy; do
   bash "$REPO/config/$harness/scripts/install.sh" --verify > "$TMP/$harness-verify-clean.log" 2>&1 \
     || { cat "$TMP/$harness-verify-clean.log" >&2; fail "$harness verify after install"; }
   grep -q '0 missing, 0 outdated, 0 different, 0 stale' "$TMP/$harness-verify-clean.log" \
     || fail "$harness verify summary is not clean"
 done
+
+# agy also discovers T3 Code Antigravity provider instances and honors AGY_CONFIG_DIR.
+t3_agy_cfg="$T3CODE_HOME/userdata/providers/antigravity/test-instance/config"
+mkdir -p "$t3_agy_cfg"
+if bash "$REPO/config/agy/scripts/install.sh" --verify > "$TMP/agy-t3-verify-missing.log" 2>&1; then
+  fail 'agy verify ignored a missing T3 Code Antigravity provider config'
+fi
+grep -q '^missing.*test-instance/config/AGENTS.md' "$TMP/agy-t3-verify-missing.log" \
+  || fail 'agy verify did not report missing T3 provider AGENTS.md'
+bash "$REPO/config/agy/scripts/install.sh" > "$TMP/agy-t3-install.log" 2>&1 \
+  || { cat "$TMP/agy-t3-install.log" >&2; fail 'agy install for T3 provider'; }
+links_to "$t3_agy_cfg/AGENTS.md" "$WORKFLOW/agents/builder.md"
+links_to "$t3_agy_cfg/agents/builder.md" "$REPO/config/agy/agents/builder.md"
+for skill in "$WORKFLOW"/skills/*/; do
+  links_to "$t3_agy_cfg/skills/$(basename "$skill")" "$skill"
+done
+bash "$REPO/config/agy/scripts/install.sh" --verify > "$TMP/agy-t3-verify-clean.log" 2>&1 \
+  || { cat "$TMP/agy-t3-verify-clean.log" >&2; fail 'agy verify after T3 provider install'; }
+grep -q '0 missing, 0 outdated, 0 different, 0 stale' "$TMP/agy-t3-verify-clean.log" \
+  || fail 'agy T3 provider verify summary is not clean'
+
+custom_agy_cfg="$TMP/custom-agy-config"
+AGY_CONFIG_DIR="$custom_agy_cfg" bash "$REPO/config/agy/scripts/install.sh" > "$TMP/agy-custom.log" 2>&1 \
+  || { cat "$TMP/agy-custom.log" >&2; fail 'agy install with AGY_CONFIG_DIR'; }
+links_to "$custom_agy_cfg/AGENTS.md" "$WORKFLOW/agents/builder.md"
+links_to "$custom_agy_cfg/agents/builder.md" "$REPO/config/agy/agents/builder.md"
+AGY_CONFIG_DIR="$custom_agy_cfg" bash "$REPO/config/agy/scripts/install.sh" --verify > "$TMP/agy-custom-verify.log" 2>&1 \
+  || { cat "$TMP/agy-custom-verify.log" >&2; fail 'agy verify with AGY_CONFIG_DIR'; }
+grep -q '0 missing, 0 outdated, 0 different, 0 stale' "$TMP/agy-custom-verify.log" \
+  || fail 'agy custom verify summary is not clean'
 
 rm "$XDG_CONFIG_HOME/opencode/opencode.jsonc"
 if bash "$REPO/config/opencode/scripts/install.sh" --verify > "$TMP/opencode-verify-missing.log" 2>&1; then
@@ -237,6 +287,7 @@ pass 't3code installer links keybindings, copies themes, protects local edits an
 export HOME="$TMP/dispatch-home" XDG_CONFIG_HOME="$TMP/dispatch-home/.config" XDG_STATE_HOME="$TMP/dispatch-home/.local/state"
 export CLAUDE_CONFIG_DIR="$TMP/dispatch-home/.claude"
 export T3CODE_HOME="$TMP/dispatch-t3"
+unset AGY_CONFIG_DIR
 mkdir -p "$HOME"
 
 bash "$REPO/install.sh" --help > "$TMP/dispatch-help.log" 2>&1 || fail 'install.sh --help failed'

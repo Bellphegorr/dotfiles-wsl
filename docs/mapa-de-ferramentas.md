@@ -13,7 +13,7 @@ pessoal não substitui o agente de código.
 | Camada | O que resolve | Exemplos | Para mim |
 | --- | --- | --- | --- |
 | Modelos | acesso aos modelos | **OpenCode Go**, OpenCode Console, OpenRouter, LiteLLM, Ollama/LM Studio | Já uso o Go |
-| Harness | executa o agente no código | **OpenCode**, Claude Code, Codex CLI, Gemini CLI, Aider, Goose, Cline/Roo | Já uso o OpenCode; trocar só com motivo |
+| Harness | executa o agente no código | **OpenCode**, Claude Code, **Antigravity (`agy`)**, Codex CLI, Gemini CLI, Aider, Goose, Cline/Roo | OpenCode, Claude Code, Copilot e `agy` |
 | IDE com agente | editor + agente juntos | Cursor, Windsurf, Zed, VS Code + Copilot | Só se preferir editor |
 | Cockpit | sessões, diffs, worktrees, celular | **T3 Code**, OpenChamber, Conductor, Vibe Kanban, Claude Squad | T3 em uso; OpenChamber é alternativa |
 | Código assíncrono | delega issue, recebe PR | OpenHands, Devin, Jules | Talvez, para tarefas bem definidas |
@@ -35,8 +35,8 @@ O que você quer?
 
 ## Harnesses e cockpit em uso
 
-- **Harnesses:** OpenCode, GitHub Copilot CLI e Claude Code, com o mesmo Builder
-  e as mesmas skills compartilhadas.
+- **Harnesses:** OpenCode, GitHub Copilot CLI, Claude Code e Antigravity
+  (`agy`), com o mesmo Builder e as mesmas skills compartilhadas.
 - **Cockpit:** T3 Code, usado com esses harnesses para sessões, diffs e
   worktrees.
 
@@ -45,6 +45,7 @@ O que você quer?
 - Agentes do OpenCode: https://opencode.ai/docs/agents
 - Configuração do OpenCode: https://opencode.ai/docs/config
 - Copilot CLI: https://docs.github.com/en/copilot/how-tos/copilot-cli
+- Antigravity CLI (`agy`): https://antigravity.google/docs/cli/reference
 - OpenChamber: https://openchamber.dev/
 - Hermes Agent: https://hermes-agent.nousresearch.com/
 - OpenBot: https://openbot.run/

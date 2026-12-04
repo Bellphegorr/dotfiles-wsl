@@ -1,9 +1,9 @@
 # T3 Code
 
-> Cockpit usado com OpenCode, Claude Code, GitHub Copilot e outros harnesses,
-> não um harness separado. Tema, keybindings, instalação e mecânica de
-> orquestração (threads, worktrees, permissões). O fluxo diário está em
-> [fluxo-de-trabalho.md](fluxo-de-trabalho.md); a orquestração, em
+> Cockpit usado com OpenCode, Claude Code, GitHub Copilot, Antigravity (`agy`)
+> e outros harnesses, não um harness separado. Tema, keybindings, instalação e
+> mecânica de orquestração (threads, worktrees, permissões). O fluxo diário está
+> em [fluxo-de-trabalho.md](fluxo-de-trabalho.md); a orquestração, em
 > [orquestracao.md](orquestracao.md).
 
 ## Instalação
@@ -63,6 +63,16 @@ Providers são por máquina. Para usar em outro computador, repita a instância
 nele ou conecte-o a este ambiente via T3 Connect (veja
 [remote access](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md)).
 Com T3 Connect, o provider e a chave continuam só aqui.
+
+## Antigravity (`agy`)
+
+O T3 Code sobe o Antigravity via `agy acp` com `--gemini-dir` isolado em
+`~/.t3/userdata/providers/antigravity/<id>/`, separado de `~/.gemini/`. O
+instalador `bash ~/dotfiles/config/agy/scripts/install.sh` detecta
+automaticamente os diretórios `config/` desses providers existentes (além de
+`~/.gemini/config`) e linka neles `AGENTS.md`, `agents/builder.md` e as skills
+compartilhadas. Depois de habilitar um novo provider Antigravity no T3, rode o
+instalador novamente para sincronizar a nova pasta.
 
 ## Orquestração no T3
 

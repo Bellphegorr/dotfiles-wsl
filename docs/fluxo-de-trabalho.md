@@ -5,8 +5,9 @@
 > [orquestracao.md](orquestracao.md).
 >
 > As regras e os artefatos compartilhados ficam em `config/agent-workflow/`.
-> Harnesses usados: **OpenCode**, **GitHub Copilot CLI** e **Claude Code**. O
-> fluxo e as skills são os mesmos; cada harness tem seu perfil e instalador.
+> Harnesses usados: **OpenCode**, **GitHub Copilot CLI**, **Claude Code** e
+> **Antigravity (`agy`)**. O fluxo e as skills são os mesmos; cada harness tem
+> seu perfil e instalador.
 
 ## Visão geral
 
@@ -34,15 +35,18 @@ cada projeto (criado uma vez por projeto)
 | OpenCode | `config/opencode/agents/builder.md` | `bash config/opencode/scripts/install.sh` | TUI/CLI (`opencode`) |
 | GitHub Copilot CLI | `config/copilot/agents/builder.agent.md` | `bash config/copilot/scripts/install.sh` | `/agent` |
 | Claude Code | `config/claude/agents/builder.md` | `bash config/claude/scripts/install.sh` | `claude --agent builder` |
+| Antigravity (`agy`) | `config/agy/agents/builder.md` | `bash config/agy/scripts/install.sh` | `agy --agent builder` / `/agents` (ou `AGENTS.md` global) |
 
 O T3 Code é o cockpit usado com esses harnesses, não um harness separado; tema,
 keybindings e mecânica de threads estão em [t3-code.md](t3-code.md). As skills
 compartilhadas ficam em `~/.config/opencode/skills/` no OpenCode, em
-`~/.copilot/skills/` no Copilot CLI e em `~/.claude/skills/` no Claude Code.
-Instâncias Claude com `CLAUDE_CONFIG_DIR` próprio — como a instância
-`Claude + OpenCode Go` do T3, em `~/.claude_opencode_go` — recebem o instalador
-com essa variável. `notion-note` exige o MCP do Notion configurado no harness
-escolhido.
+`~/.copilot/skills/` no Copilot CLI, em `~/.claude/skills/` no Claude Code e em
+`~/.gemini/config/skills/` no Antigravity (`agy`). Instâncias Claude com
+`CLAUDE_CONFIG_DIR` próprio — como a instância `Claude + OpenCode Go` do T3, em
+`~/.claude_opencode_go` — recebem o instalador com essa variável. No Antigravity,
+o instalador também detecta instâncias do provider no T3 em
+`~/.t3/userdata/providers/antigravity/*/config` (ou aceita `AGY_CONFIG_DIR`).
+`notion-note` exige o MCP do Notion configurado no harness escolhido.
 
 ## Adicionar outro harness
 
@@ -58,9 +62,9 @@ compatível, prefira um adaptador ou gerador a manter cópias manuais.
 
 O texto do Builder fica só em `config/agent-workflow/agents/builder.md`. Cada
 perfil (`config/opencode/agents/builder.md`,
-`config/copilot/agents/builder.agent.md` e `config/claude/agents/builder.md`)
-mantém apenas o próprio frontmatter — modelo, permissões, descrição. Depois de
-editar o texto:
+`config/copilot/agents/builder.agent.md`, `config/claude/agents/builder.md` e
+`config/agy/agents/builder.md`) mantém apenas o próprio frontmatter — modelo,
+permissões, descrição. Depois de editar o texto:
 
 ```bash
 config/agent-workflow/scripts/sync-agents.sh   # reescreve o corpo dos perfis
@@ -68,7 +72,7 @@ config/agent-workflow/scripts/check.sh         # valida tudo num HOME descartáv
 ```
 
 O `check.sh` confere sintaxe dos scripts, perfis sincronizados, frontmatter das
-skills, links locais da documentação, os seis instaladores, o dispatcher e o
+skills, links locais da documentação, os sete instaladores, o dispatcher e o
 inicializador, sem tocar no seu `HOME`.
 
 ## Instalação
@@ -88,6 +92,9 @@ bash ~/dotfiles/config/claude/scripts/install.sh
 # Claude Code com config próprio, como a instância Claude + OpenCode Go do T3
 CLAUDE_CONFIG_DIR="$HOME/.claude_opencode_go" \
   bash ~/dotfiles/config/claude/scripts/install.sh
+
+# Antigravity (agy) — instala em ~/.gemini/config e nas instâncias do T3
+bash ~/dotfiles/config/agy/scripts/install.sh
 ```
 
 O dispatcher da raiz (`bash ~/dotfiles/install.sh --help`) chama esses
@@ -97,7 +104,7 @@ ou `stale`.
 
 Cada instalador cria os links do respectivo perfil e expõe as mesmas skills
 compartilhadas de `config/agent-workflow/`. Os templates e o inicializador
-ficam nessa pasta; os três instaladores apontam para a mesma fonte e para o
+ficam nessa pasta; os quatro instaladores apontam para a mesma fonte e para o
 comando `agent-workflow-init`. No Claude Code, o Builder vira o agente
 principal com `claude --agent builder`; no T3, adicione esse mesmo argumento em
 **Launch arguments** da instância Claude.
@@ -201,7 +208,7 @@ trabalho incompleto só para apresentar uma branch limpa.
 Cada skill é um `SKILL.md` com o passo a passo de uma etapa. O agente vê só o
 nome e a descrição; o conteúdo é lido quando ele decide usar a skill ou quando
 você pede ("use a skill planning"). As sete skills são compartilhadas pelos
-três harnesses.
+quatro harnesses.
 
 | Skill | O que faz | O que não faz |
 | --- | --- | --- |
@@ -250,6 +257,7 @@ Abra o harness e escolha o Builder:
 - **OpenCode:** `opencode`
 - **Copilot CLI:** `copilot`, depois `/agent`
 - **Claude Code:** `claude --agent builder`
+- **Antigravity (`agy`):** `agy --agent builder` (ou `agy`, já com `AGENTS.md` global e `/agents`)
 
 O Builder segue a linha do fluxo do Akita: um único agente que carrega a skill
 de cada etapa, lê `AGENTS.md` e a memória do projeto e vai até onde você
@@ -350,6 +358,29 @@ a `Claude + OpenCode Go` do T3 (`~/.claude_opencode_go`), instale com
 instância no T3. O modo de aprovação e o MCP continuam sendo os da sessão
 Claude; `notion-note` exige o MCP do Notion configurado nesse harness.
 
+## Notas do Antigravity (`agy`)
+
+O perfil em `config/agy/agents/builder.md` declara `mainAgent: true`,
+`subagent: true` e `model: inherit`: ele usa o modelo escolhido na sessão (no
+`agy` ou no T3 Code) sem sobrescrever permissões nem política de execução.
+
+Como o Antigravity não tem chave `defaultAgent` em `settings.json` e o T3 Code
+sobe `agy acp` sem `--agent`, o instalador linka também
+`config/agent-workflow/agents/builder.md` em `<config>/AGENTS.md` (regra global
+sempre ativa), além do perfil em `<config>/agents/builder.md` e das skills em
+`<config>/skills/`. Assim o Builder vale automaticamente no `agy` puro, no App
+e nas threads do T3 Code, enquanto `agy --agent builder` e `/agents` continuam
+funcionando normalmente.
+
+Por padrão, `config/agy/scripts/install.sh` instala em `~/.gemini/config` e em
+qualquer instância Antigravity já criada pelo T3 Code em
+`${T3CODE_HOME:-~/.t3}/userdata/providers/antigravity/*/config` (porque o T3
+isola o provider com `--gemini-dir`). Defina `AGY_CONFIG_DIR` para mirar um
+único diretório. Em uma sessão aberta do `agy`, rode `/skills reload` (ou abra
+uma nova sessão) após adicionar ou remover skills. O modo de aprovação e o MCP
+ficam na configuração do próprio `agy`; para `notion-note`, cadastre o Notion
+com `agy mcp add notion https://mcp.notion.com/mcp`.
+
 ## Onde estão os arquivos
 
 | Caminho no dotfiles | O que é |
@@ -358,7 +389,8 @@ Claude; `notion-note` exige o MCP do Notion configurado nesse harness.
 | `config/opencode/agents/builder.md` | Perfil do OpenCode (frontmatter + corpo gerado) |
 | `config/copilot/agents/builder.agent.md` | Perfil do Copilot CLI (frontmatter + corpo gerado) |
 | `config/claude/agents/builder.md` | Perfil do Claude Code (frontmatter + corpo gerado) |
-| `config/agent-workflow/agents/builder.md` | Texto único do Builder, usado pelos três harnesses |
+| `config/agy/agents/builder.md` | Perfil do Antigravity (`agy`) (frontmatter + corpo gerado) |
+| `config/agent-workflow/agents/builder.md` | Texto único do Builder, usado pelos quatro harnesses |
 | `config/agent-workflow/scripts/sync-agents.sh` | Copia esse texto para os perfis (`--check` só verifica) |
 | `config/agent-workflow/scripts/check.sh` | Validação completa do fluxo, sem tocar no `HOME` |
 | `install.sh` | Dispatcher fino dos instaladores (`all`, `verify`) |
@@ -369,3 +401,4 @@ Claude; `notion-note` exige o MCP do Notion configurado nesse harness.
 | `config/opencode/scripts/install.sh` | Instala o perfil e as skills no OpenCode |
 | `config/copilot/scripts/install.sh` | Instala o perfil e as skills no Copilot CLI |
 | `config/claude/scripts/install.sh` | Instala o perfil e as skills no Claude Code |
+| `config/agy/scripts/install.sh` | Instala o perfil, `AGENTS.md` e skills no Antigravity (`agy`) |

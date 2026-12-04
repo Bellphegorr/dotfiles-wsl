@@ -11,12 +11,12 @@ os scripts por ferramenta continuam sendo a fonte da verdade.
 ```bash
 git clone <url> ~/dotfiles
 bash ~/dotfiles/install.sh --help
-bash ~/dotfiles/install.sh all        # shell, tmux, opencode, claude, copilot, t3code
+bash ~/dotfiles/install.sh all        # shell, tmux, opencode, claude, copilot, agy, t3code
 bash ~/dotfiles/install.sh verify     # somente leitura; exit 1 se houver drift
 ```
 
 Rode só o que for usar: `bash ~/dotfiles/install.sh shell`, `tmux`,
-`opencode`, `claude`, `copilot` ou `t3code`. O `all` não inclui `git`; para o
+`opencode`, `claude`, `copilot`, `agy` ou `t3code`. O `all` não inclui `git`; para o
 credential manager do Windows use `bash ~/dotfiles/install.sh git` (ou
 `config/git/configure-gcm.sh`).
 
@@ -36,8 +36,8 @@ dispatcher aceita `--force` e o encaminha aos instaladores.
 
 ## Agentes
 
-O fluxo de agentes é compartilhado entre OpenCode, GitHub Copilot CLI e Claude
-Code; o Builder é o agente ativo. Instalação e uso em
+O fluxo de agentes é compartilhado entre OpenCode, GitHub Copilot CLI, Claude
+Code e Antigravity (`agy`); o Builder é o agente ativo. Instalação e uso em
 [docs/fluxo-de-trabalho.md](docs/fluxo-de-trabalho.md). Para preparar um
 projeto:
 
@@ -71,6 +71,6 @@ e deixe segredos fora dele.
 | `config/tmux/` | `tmux.conf`, instalador e scripts (`startup`, `autostart`, `mksession`) |
 | `scripts/install-lib.sh` | Motor comum dos instaladores (cópia, link, conflito, backup e verify) |
 | `config/agent-workflow/` | Builder, skills, templates e scripts |
-| `config/opencode/`, `config/copilot/`, `config/claude/`, `config/t3code/` | Harnesses de agentes |
+| `config/opencode/`, `config/copilot/`, `config/claude/`, `config/agy/`, `config/t3code/` | Harnesses de agentes e cockpit |
 | `config/git/`, `config/mise/` | Git (GCM) e gerenciador de versões |
 | `docs/` | Guias acima |

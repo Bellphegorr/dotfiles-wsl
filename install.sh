@@ -5,7 +5,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-ALL=(shell tmux opencode claude copilot t3code)
+ALL=(shell tmux opencode claude copilot agy t3code)
 
 usage() {
   cat <<'EOF'
@@ -18,9 +18,10 @@ Commands:
   opencode   opencode.jsonc, agents and shared skills
   claude     Claude Code agents and shared skills (honors CLAUDE_CONFIG_DIR)
   copilot    Copilot CLI agents and shared skills
+  agy        Antigravity (agy) agent, AGENTS.md and shared skills (honors AGY_CONFIG_DIR)
   t3code     keybindings and themes
   git        configure the Windows credential manager (not in all)
-  all        run shell, tmux, opencode, claude, copilot and t3code
+  all        run shell, tmux, opencode, claude, copilot, agy and t3code
   verify     report drift without writing; git is skipped
 
 Options:
@@ -36,6 +37,7 @@ script_for() {
     opencode) echo "$REPO/config/opencode/scripts/install.sh" ;;
     claude) echo "$REPO/config/claude/scripts/install.sh" ;;
     copilot) echo "$REPO/config/copilot/scripts/install.sh" ;;
+    agy) echo "$REPO/config/agy/scripts/install.sh" ;;
     t3code) echo "$REPO/config/t3code/scripts/install.sh" ;;
     git) echo "$REPO/config/git/configure-gcm.sh" ;;
     *) return 1 ;;
@@ -106,7 +108,7 @@ case "$COMMAND" in
     printf '%s\n' "${results[@]}"
     exit "$failed"
     ;;
-  shell | tmux | opencode | claude | copilot | t3code)
+  shell | tmux | opencode | claude | copilot | agy | t3code)
     install_one "$COMMAND" "$(script_for "$COMMAND")" "${INSTALL_ARGS[@]}"
     ;;
   git)

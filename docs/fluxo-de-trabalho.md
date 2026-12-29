@@ -1,6 +1,6 @@
 # Fluxo de trabalho com o builder
 
-> Um agente, sete skills e o contexto do projeto em arquivos.
+> Um agente, oito skills e o contexto do projeto em arquivos.
 > Atualizado em 16/11/2026. Para o porquê desse desenho, veja
 > [orquestracao.md](orquestracao.md).
 >
@@ -151,6 +151,7 @@ escolha fica na configuração, não no guia.
 | Você pede commit, push, PR ou release | Usa `ship` para executar o pedido |
 | Você pede melhoria do processo | Usa `reflect` e propõe o menor ajuste útil |
 | Você pede para salvar uma nota no Notion | Usa `notion-note`; requer o MCP do Notion |
+| Você pede para criar, revisar ou melhorar UI/frontend | Usa `impeccable` |
 
 Tocar vários arquivos não obriga a criar plano. Regras fixas: não amplia o
 escopo, não enfraquece testes e não declara sucesso sem evidência. Duas
@@ -207,7 +208,7 @@ trabalho incompleto só para apresentar uma branch limpa.
 
 Cada skill é um `SKILL.md` com o passo a passo de uma etapa. O agente vê só o
 nome e a descrição; o conteúdo é lido quando ele decide usar a skill ou quando
-você pede ("use a skill planning"). As sete skills são compartilhadas pelos
+você pede ("use a skill planning"). As oito skills são compartilhadas pelos
 quatro harnesses.
 
 | Skill | O que faz | O que não faz |
@@ -219,10 +220,11 @@ quatro harnesses.
 | `ship` | Executa commits, push, PR ou release quando o pedido pedir; verifica evidências e CI | Não força push nem faz merge/release implícitos |
 | `reflect` | Analisa atritos recorrentes e propõe o menor ajuste útil em regras ou ferramentas | Não muda skills/configurações silenciosamente nem cria algo sem necessidade |
 | `notion-note` | Salva ou atualiza notas no Second Brain; requer o MCP do Notion | Regras detalhadas ficam no próprio `SKILL.md` |
+| `impeccable` | Design, revisão, auditoria e refinamento de interfaces frontend (web, iOS e Android) | Não é para tarefas apenas de backend ou sem UI; regras detalhadas ficam no próprio `SKILL.md` |
 
 `orchestrate` só entra em trabalho grande; o playbook está em
-[orquestracao.md](orquestracao.md). `notion-note`
-fica fora do ciclo de código e exige o MCP do Notion.
+[orquestracao.md](orquestracao.md). `notion-note` (que exige o MCP do Notion) e
+`impeccable` ficam fora do ciclo padrão de código.
 
 > A revisão (`change-review`) é feita pelo próprio builder. Para algo
 > importante, rode numa sessão nova ou com outro modelo.
